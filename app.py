@@ -34,6 +34,7 @@ redis_client = redis.Redis.from_url(redis_uri)
 limiter = Limiter(
     key_func=get_remote_address,
     storage_uri=redis_uri,
+    in_memory_fallback_enabled=True,
 )
 limiter.init_app(app)
 
