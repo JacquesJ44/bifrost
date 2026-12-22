@@ -158,3 +158,25 @@ Use a dedicated test mailbox/domain and clean up test records as needed.
 
 - `flask-limiter` is enabled on signup (`5 per minute`).
 - Blocked/suspicious attempts are logged to `blocked_attempts.log`.
+
+## Redis Troubleshooting
+
+Run the diagnostic on the application server with the same `REDIS_URI` and
+network access as the backend service:
+
+```bash
+python check_limiter.py
+```
+
+The diagnostic loads `.env` if present and sends a Redis `PING`; it does not
+print the URI or credentials. If it fails, check the Redis provider's service
+status, endpoint, credentials, TLS requirements and network access. Confirm
+that the backend service receives the same `REDIS_URI`, then restart the
+service after correcting its configuration. Check the service logs and
+`blocked_attempts.log` to verify logging; the latter is relative to the
+backend process's working directory.
+
+If Redis is temporarily unavailable, the signup limiter falls back to
+in-memory counters and checks for Redis recovery. These counters are separate
+per worker and reset when a worker restarts, so the shared rate limit is
+weaker until Redis is restored. The fallback does not repair Redis itself.
